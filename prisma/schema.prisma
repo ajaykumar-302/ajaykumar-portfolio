@@ -1,0 +1,188 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id            String    @id @default(cuid())
+  email         String    @unique
+  name          String
+  passwordHash  String?
+  role          Role      @default(ADMIN)
+  createdAt     DateTime  @default(now())
+  updatedAt     DateTime  @updatedAt
+  magicLinks    MagicLink[]
+  sessions      Session[]
+}
+
+model MagicLink {
+  id        String   @id @default(cuid())
+  email     String
+  token     String   @unique
+  expiresAt DateTime
+  used      Boolean  @default(false)
+  createdAt DateTime @default(now())
+  user      User     @relation(fields: [email], references: [email])
+}
+
+model Session {
+  id        String   @id @default(cuid())
+  userId    String
+  token     String   @unique
+  expiresAt DateTime
+  createdAt DateTime @default(now())
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+}
+
+model Profile {
+  id              String   @id @default(cuid())
+  fullName        String   @default("BANDI AJAYKUMAR")
+  displayName     String   @default("Ajay Kumar")
+  profession      String   @default("B.Tech Student | AI & Data Science")
+  college         String   @default("Lakkireddy Bali Reddy College of Engineering (LBRCE)")
+  location        String   @default("Mylavaram, Andhra Pradesh, India")
+  graduationYear  String   @default("2029")
+  branch          String   @default("Artificial Intelligence and Data Science")
+  careerObjective String   @default("To become a skilled AI and Data Science professional and work on innovative real-world technological solutions.")
+  bio             String?
+  profileImage    String?
+  resumeUrl       String?
+  email           String?
+  linkedin        String?
+  github          String?
+  phone           String?
+  createdAt       DateTime @default(now())
+  updatedAt       DateTime @updatedAt
+}
+
+model Education {
+  id           String   @id @default(cuid())
+  degree       String
+  institution  String
+  location     String?
+  startYear    String
+  endYear      String?
+  percentage   String?
+  cgpa         String?
+  achievements String?
+  description  String?
+  order        Int      @default(0)
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+}
+
+model Skill {
+  id          String   @id @default(cuid())
+  name        String
+  category    SkillCategory
+  proficiency Int      @default(80)
+  icon        String?
+  order       Int      @default(0)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+}
+
+enum SkillCategory {
+  PROGRAMMING
+  TECHNICAL
+  TOOLS
+}
+
+model Project {
+  id            String   @id @default(cuid())
+  title         String
+  description   String
+  technologies  String[]
+  imageUrl      String?
+  githubUrl     String?
+  liveUrl       String?
+  features      String[]
+  isPublished   Boolean  @default(true)
+  order         Int      @default(0)
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+}
+
+model Certificate {
+  id            String   @id @default(cuid())
+  title         String
+  issuer        String
+  issueDate     DateTime
+  category      CertificateCategory
+  imageUrl      String?
+  pdfUrl        String?
+  credentialUrl String?
+  isPublished   Boolean  @default(true)
+  order         Int      @default(0)
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+}
+
+enum CertificateCategory {
+  ONLINE_CERTIFICATION
+  TECHNICAL_WORKSHOP
+  HACKATHON
+  COLLEGE_ACHIEVEMENT
+  COMPETITION
+  INTERNSHIP
+}
+
+model Experience {
+  id          String   @id @default(cuid())
+  title       String
+  organization String
+  type        ExperienceType
+  location    String?
+  startDate   DateTime
+  endDate     DateTime?
+  description String?
+  technologies String[]
+  isCurrent   Boolean  @default(false)
+  order       Int      @default(0)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+}
+
+enum ExperienceType {
+  INTERNSHIP
+  WORKSHOP
+  TECHNICAL_EVENT
+  HACKATHON
+  VOLUNTEERING
+  LEADERSHIP
+}
+
+model Document {
+  id          String   @id @default(cuid())
+  title       String
+  category    DocumentCategory
+  fileUrl     String
+  fileType    String
+  fileSize    Int?
+  isPublic    Boolean  @default(false)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+}
+
+enum DocumentCategory {
+  RESUME
+  ACADEMIC_CERTIFICATE
+  INTERNSHIP_CERTIFICATE
+  WORKSHOP_CERTIFICATE
+  ACHIEVEMENT
+  OTHER
+}
+
+model ContactSubmission {
+  id        String   @id @default(cuid())
+  name      String
+  email     String
+  subject   String
+  message   String
+  read      Boolean  @default(false)
+  createdAt DateTime @default(now())
+}

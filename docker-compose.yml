@@ -1,0 +1,40 @@
+version: '3.8'
+
+services:
+  app:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    ports:
+      - "3000:3000"
+    environment:
+      - DATABASE_URL=file:./dev.db
+      - JWT_SECRET=your-super-secret-jwt-key-min-32-chars-long-change-in-production
+      - MAGIC_LINK_SECRET=your-magic-link-secret-min-32-chars-long-change-in-production
+      - NEXT_PUBLIC_APP_URL=http://localhost:3000
+      - RESEND_API_KEY=${RESEND_API_KEY}
+      - EMAIL_FROM=Ajay Kumar Portfolio <onboarding@resend.dev>
+      - ADMIN_EMAIL=${ADMIN_EMAIL}
+      - CLOUDINARY_CLOUD_NAME=${CLOUDINARY_CLOUD_NAME}
+      - CLOUDINARY_API_KEY=${CLOUDINARY_API_KEY}
+      - CLOUDINARY_API_SECRET=${CLOUDINARY_API_SECRET}
+      - NEXT_PUBLIC_CLOUDINARY_CLOUD_NAME=${CLOUDINARY_CLOUD_NAME}
+      - NEXT_PUBLIC_CLOUDINARY_UPLOAD_PRESET=portfolio_uploads
+    volumes:
+      - ./prisma:/app/prisma
+      - ./dev.db:/app/dev.db
+    restart: unless-stopped
+
+  # Optional: Add a database viewer
+  prisma-studio:
+    image: node:20-alpine
+    working_dir: /app
+    command: sh -c "npm install -g prisma && npx prisma studio --port 5555 --hostname 0.0.0.0"
+    ports:
+      - "5555:5555"
+    volumes:
+      - .:/app
+    depends_on:
+      - app
+    profiles:
+      - tools
